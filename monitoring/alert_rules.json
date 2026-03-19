@@ -1,0 +1,125 @@
+{
+  "platform": "inara-azure-hosting",
+  "description": "Standard Azure Monitor alert rules applied to all tenant environments",
+  "version": "1.0.0",
+  "alert_rules": [
+    {
+      "name": "AppService-5xx-Errors",
+      "description": "Triggers when HTTP 5xx error rate exceeds threshold",
+      "metric_namespace": "Microsoft.Web/sites",
+      "metric_name": "Http5xx",
+      "aggregation": "Total",
+      "operator": "GreaterThan",
+      "threshold": 10,
+      "frequency": "PT5M",
+      "window_size": "PT15M",
+      "severity": 2,
+      "auto_resolve": true,
+      "action_group": "platform-ops"
+    },
+    {
+      "name": "AppService-Availability",
+      "description": "Triggers when App Service availability drops below 99%",
+      "metric_namespace": "Microsoft.Web/sites",
+      "metric_name": "Availability",
+      "aggregation": "Average",
+      "operator": "LessThan",
+      "threshold": 99,
+      "frequency": "PT5M",
+      "window_size": "PT15M",
+      "severity": 1,
+      "auto_resolve": true,
+      "action_group": "platform-ops"
+    },
+    {
+      "name": "AppService-ResponseTime",
+      "description": "Triggers when average response time exceeds 5 seconds",
+      "metric_namespace": "Microsoft.Web/sites",
+      "metric_name": "AverageResponseTime",
+      "aggregation": "Average",
+      "operator": "GreaterThan",
+      "threshold": 5,
+      "frequency": "PT5M",
+      "window_size": "PT15M",
+      "severity": 3,
+      "auto_resolve": true,
+      "action_group": "platform-ops"
+    },
+    {
+      "name": "SQL-DTU-High",
+      "description": "Triggers when SQL Database DTU consumption exceeds 80%",
+      "metric_namespace": "Microsoft.Sql/servers/databases",
+      "metric_name": "dtu_consumption_percent",
+      "aggregation": "Average",
+      "operator": "GreaterThan",
+      "threshold": 80,
+      "frequency": "PT5M",
+      "window_size": "PT15M",
+      "severity": 2,
+      "auto_resolve": true,
+      "action_group": "platform-ops"
+    },
+    {
+      "name": "SQL-Connections-Failed",
+      "description": "Triggers when SQL connection failures exceed threshold",
+      "metric_namespace": "Microsoft.Sql/servers/databases",
+      "metric_name": "connection_failed",
+      "aggregation": "Total",
+      "operator": "GreaterThan",
+      "threshold": 5,
+      "frequency": "PT5M",
+      "window_size": "PT15M",
+      "severity": 1,
+      "auto_resolve": true,
+      "action_group": "platform-ops"
+    },
+    {
+      "name": "VM-CPU-High",
+      "description": "Triggers when VM CPU exceeds 85% for extended period",
+      "metric_namespace": "Microsoft.Compute/virtualMachines",
+      "metric_name": "Percentage CPU",
+      "aggregation": "Average",
+      "operator": "GreaterThan",
+      "threshold": 85,
+      "frequency": "PT5M",
+      "window_size": "PT30M",
+      "severity": 2,
+      "auto_resolve": true,
+      "action_group": "platform-ops"
+    },
+    {
+      "name": "Storage-Capacity-Warning",
+      "description": "Triggers when storage account capacity exceeds 80% of quota",
+      "metric_namespace": "Microsoft.Storage/storageAccounts",
+      "metric_name": "UsedCapacity",
+      "aggregation": "Average",
+      "operator": "GreaterThan",
+      "threshold": 85899345920,
+      "frequency": "PT1H",
+      "window_size": "PT6H",
+      "severity": 3,
+      "auto_resolve": true,
+      "action_group": "platform-ops"
+    }
+  ],
+  "log_alert_rules": [
+    {
+      "name": "AppService-Exceptions",
+      "description": "Triggers when application exception count spikes",
+      "query": "requests | where resultCode >= 500 | summarize count() by bin(timestamp, 5m) | where count_ > 20",
+      "frequency_minutes": 5,
+      "window_minutes": 15,
+      "threshold": 1,
+      "severity": 2
+    },
+    {
+      "name": "SQL-DeadLocks",
+      "description": "Triggers on SQL Server deadlock detection",
+      "query": "AzureDiagnostics | where Category == 'SQLSecurityAuditEvents' | where action_id_s == 'DBCC' | where statement_s contains 'deadlock'",
+      "frequency_minutes": 5,
+      "window_minutes": 30,
+      "threshold": 1,
+      "severity": 1
+    }
+  ]
+}
